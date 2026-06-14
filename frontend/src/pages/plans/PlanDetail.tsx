@@ -22,6 +22,7 @@ import { api, type StudyTask } from "../../api/client";
 import AddTaskModal from "../../components/task/AddTaskModal";
 import TaskItem from "../../components/task/TaskItem";
 import styles from "./PlanDetail.module.css";
+import { api, type StudyTask, type PlanMetrics } from "../../api/client";
 
 function formatDate(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
@@ -52,6 +53,12 @@ export default function PlanDetail() {
     enabled: !!id,
   });
 
+  const { data: metrics } = useQuery<PlanMetrics>({
+    queryKey: ["planMetrics", id],
+    queryFn: () => api.getPlanMetrics(id),
+    enabled: !!id,
+});
+
   const toggleTask = useMutation({
     mutationFn: ({
       taskId,
@@ -62,16 +69,16 @@ export default function PlanDetail() {
     }) => api.toggleTask(id, taskId, completed),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tasks", id] });
+      qc.invalidateQueries({ queryKey: ["planMetrics", id] });
       qc.invalidateQueries({ queryKey: ["taskStats"] });
     },
   });
 
-  const completedCount = tasks.filter((t) => t.completed).length;
-  const totalCount = tasks.length;
+  const completedCount = metrics?.completed_tasks ?? 0;
+  const totalCount = metrics?.total_tasks ?? 0;
+  const progressPct = metrics?.completion_percentage ?? 0;
+  const totalHours = metrics?.total_estimated_hours ?? 0;
   const isComplete = totalCount > 0 && completedCount === totalCount;
-  const progressPct =
-    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-  const totalHours = tasks.reduce((s, t) => s + t.estimated_hours, 0);
 
   if (planLoading) {
     return (
