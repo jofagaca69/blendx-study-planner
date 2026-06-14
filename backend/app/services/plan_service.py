@@ -3,7 +3,7 @@ import json
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
-from core.redis_client import get_redis
+from ..core.redis_client import get_redis
 from ..repositories.plan_repository import PlanRepository
 from ..repositories.user_repository import UserRepository
 from ..repositories.task_repository import TaskRepository
