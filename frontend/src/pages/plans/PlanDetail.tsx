@@ -15,6 +15,8 @@ import {
   IconClock,
   IconPlus,
   IconTarget,
+  IconCheckupList
+
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
@@ -73,6 +75,7 @@ export default function PlanDetail() {
     },
   });
 
+  const completedHours = metrics?.completed_hours ?? 0;
   const completedCount = metrics?.completed_tasks ?? 0;
   const totalCount = metrics?.total_tasks ?? 0;
   const progressPct = metrics?.completion_percentage ?? 0;
@@ -146,6 +149,12 @@ export default function PlanDetail() {
                   <IconTarget size={14} color="var(--c-turquoise)" />
                   <Text className={styles.metaText}>
                     {completedCount}/{totalCount} tasks
+                  </Text>
+                </Group>
+                <Group gap={6}>
+                  <IconCheckupList size={14} color="var(--c-turquoise)" />
+                  <Text className={styles.metaText}>
+                    {completedHours}/{totalHours} Total hours
                   </Text>
                 </Group>
               </Group>
