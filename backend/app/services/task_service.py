@@ -1,6 +1,7 @@
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
+from ..core.redis_client import invalidate_plan_metrics
 from ..repositories.plan_repository import PlanRepository
 from ..repositories.task_repository import TaskRepository
 from ..schemas.study_task import StudyTaskCreate, StudyTaskRead, StudyTaskUpdate
@@ -15,6 +16,7 @@ class TaskService:
         if not self.plan_repo.get_by_id(plan_id):
             raise HTTPException(status_code=404, detail="Plan not found")
         task = self.repo.create(plan_id, data)
+        invalidate_plan_metrics(plan_id)
         return StudyTaskRead.model_validate(task)
 
     def get_tasks_by_plan(self, plan_id: int) -> list[StudyTaskRead]:
@@ -31,4 +33,5 @@ class TaskService:
         task = self.repo.update(task_id, data)
         if not task:
             raise HTTPException(status_code=404, detail="Task not found")
+        invalidate_plan_metrics(plan_id)
         return StudyTaskRead.model_validate(task)
