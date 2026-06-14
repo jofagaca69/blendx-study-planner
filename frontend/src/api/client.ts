@@ -58,6 +58,13 @@ export type StudyTask = {
   estimated_hours: number;
   completed: boolean;
 };
+export type PlanMetrics = {
+  total_tasks: number;
+  completed_tasks: number;
+  completion_percentage: number;
+  total_estimated_hours: number;
+  completed_hours: number;
+};
 export type AuthResponse = {
   access_token: string;
   token_type: string;
@@ -119,4 +126,7 @@ export const api = {
       method: "PATCH",
       body: JSON.stringify({ completed }),
     }),
+
+  getPlanMetrics: (planId: number) =>
+    req<PlanMetrics>(`/plans/${planId}/metrics`),
 };
