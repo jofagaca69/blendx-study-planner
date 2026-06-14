@@ -3,13 +3,15 @@ from sqlalchemy.orm import Session
 
 from ..repositories.plan_repository import PlanRepository
 from ..repositories.user_repository import UserRepository
-from ..schemas.study_plan import StudyPlanCreate, StudyPlanRead, StudyPlanUpdate
+from ..repositories.task_repository import TaskRepository
+from ..schemas.study_plan import StudyPlanCreate, StudyPlanRead, StudyPlanUpdate, PlanMetrics
 
 
 class PlanService:
     def __init__(self, db: Session) -> None:
         self.repo = PlanRepository(db)
         self.user_repo = UserRepository(db)
+        self.task_repo = TaskRepository(db)
 
     def create_plan(self, data: StudyPlanCreate) -> StudyPlanRead:
         if not self.user_repo.get_by_id(data.user_id):
@@ -34,3 +36,10 @@ class PlanService:
         if not plan:
             raise HTTPException(status_code=404, detail="Plan not found")
         return StudyPlanRead.model_validate(plan)
+
+    def get_plan_metrics(self, plan_id: int) -> PlanMetrics:
+        if not self.repo.get_by_id(plan_id):
+            raise HTTPException(status_code=404, detail="Plan not found")
+
+        raw = self.task_repo.get_metrics_by_plan_id(plan_id)
+        return PlanMetrics(**raw)
