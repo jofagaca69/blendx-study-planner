@@ -20,10 +20,11 @@ import {
 } from "@tabler/icons-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useParams } from "react-router-dom";
-import { api, type StudyTask, type PlanMetrics } from "../../api/client";
+import { api, type StudyTask, type PlanMetrics, type PlanRebalanceResponse } from "../../api/client";
 import AddTaskModal from "../../components/task/AddTaskModal";
 import TaskItem from "../../components/task/TaskItem";
 import styles from "./PlanDetail.module.css";
+import RebalancePanel from "../../components/plan/RebalancePanel";
 
 function formatDate(iso: string): string {
   return new Date(iso + "T00:00:00").toLocaleDateString("en-US", {
@@ -58,7 +59,13 @@ export default function PlanDetail() {
     queryKey: ["planMetrics", id],
     queryFn: () => api.getPlanMetrics(id),
     enabled: !!id,
-});
+  });
+
+  const { data: rebalance } = useQuery<PlanRebalanceResponse>({
+    queryKey: ["rebalance", id],
+    queryFn: () => api.getRebalance(id),
+    enabled: !!id,
+  });
 
   const toggleTask = useMutation({
     mutationFn: ({
@@ -71,6 +78,7 @@ export default function PlanDetail() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tasks", id] });
       qc.invalidateQueries({ queryKey: ["planMetrics", id] });
+      qc.invalidateQueries({ queryKey: ["rebalance", id] });
       qc.invalidateQueries({ queryKey: ["taskStats"] });
     },
   });
@@ -117,6 +125,7 @@ export default function PlanDetail() {
         <div
           className={`${styles.planCard} ${isComplete ? styles.planCardComplete : ""}`}
         >
+          {rebalance && <RebalancePanel rebalance={rebalance} />}
           <div className={styles.planCardInner}>
             <div>
               <Text className={styles.planLabel}>Goal</Text>
