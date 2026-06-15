@@ -1,10 +1,20 @@
+import math
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
 
 from ..repositories.plan_repository import PlanRepository
 from ..repositories.user_repository import UserRepository
 from ..repositories.task_repository import TaskRepository
-from ..schemas.study_plan import StudyPlanCreate, StudyPlanRead, StudyPlanUpdate, PlanMetrics
+from ..schemas.study_plan import (
+    StudyPlanCreate,
+    StudyPlanRead,
+    StudyPlanUpdate,
+    PlanMetrics,
+    TaskRebalanceSuggestion,
+    RebalanceSpreadOverWeeks,
+    RebalanceSuggestions,
+    PlanRebalanceResponse,
+)
 
 
 class PlanService:
