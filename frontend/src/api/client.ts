@@ -65,6 +65,26 @@ export type PlanMetrics = {
   total_estimated_hours: number;
   completed_hours: number;
 };
+export type TaskRebalanceSuggestion = {
+  task_id: number;
+  title: string;
+  current_hours: number;
+  suggested_hours: number;
+};
+export type PlanRebalanceResponse = {
+  status: "balanced" | "overloaded" | "no_pending_tasks" | "no_weekly_budget";
+  total_pending_hours: number | null;
+  hours_per_week: number | null;
+  weeks_needed: number | null;
+  suggestions: {
+    reduce_per_task: TaskRebalanceSuggestion[];
+    spread_over_weeks: {
+      weeks_needed: number;
+      hours_per_week: number;
+      excess_hours: number;
+    };
+  } | null;
+};
 export type AuthResponse = {
   access_token: string;
   token_type: string;
@@ -129,4 +149,7 @@ export const api = {
 
   getPlanMetrics: (planId: number) =>
     req<PlanMetrics>(`/plans/${planId}/metrics`),
+
+  getRebalance: (planId: number) =>
+    req<PlanRebalanceResponse>(`/plans/${planId}/rebalance`),
 };
