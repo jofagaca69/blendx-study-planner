@@ -1,6 +1,12 @@
 from fastapi import APIRouter, Depends
 
-from ...schemas.study_plan import StudyPlanCreate, StudyPlanRead, StudyPlanUpdate, PlanMetrics
+from ...schemas.study_plan import (
+    StudyPlanCreate,
+    StudyPlanRead,
+    StudyPlanUpdate,
+    PlanMetrics,
+    PlanRebalanceResponse,
+)
 from ...schemas.study_task import StudyTaskCreate, StudyTaskRead, StudyTaskUpdate
 from ...services.plan_service import PlanService
 from ...services.task_service import TaskService
@@ -33,6 +39,11 @@ def get_plan_metrics(
 ):
     return svc.get_plan_metrics(plan_id)
 
+@router.get("/{plan_id}/rebalance", response_model=PlanRebalanceResponse)
+def get_rebalance(
+    plan_id: int, svc: PlanService = Depends(get_plan_service)
+):
+    return svc.get_rebalance_suggestion(plan_id)
 
 @router.post("/{plan_id}/tasks", response_model=StudyTaskRead, status_code=201)
 def create_task(
